@@ -17,3 +17,6 @@ compile_commands.json
 .venv/
 venv/
 platformio.local.ini
+
+# generated at build time (M5Stack Core variant)
+variants/m5stack_core/on6dp_build_date.h

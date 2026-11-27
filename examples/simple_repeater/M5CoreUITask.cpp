@@ -14,9 +14,13 @@ extern MyMesh the_mesh;
 #ifndef ON6DP_FW_VERSION
   #define ON6DP_FW_VERSION "v1.0"
 #endif
-// Release date of that ON6DP version (FIRMWARE_BUILD_DATE is the date of the MeshCore release)
-#ifndef ON6DP_FW_DATE
-  #define ON6DP_FW_DATE "27 Nov 2026"
+// Date shown on the boot screen: the day this firmware was compiled, written by
+// variants/m5stack_core/build_date.py (FIRMWARE_BUILD_DATE is the date of the MeshCore release).
+#if __has_include(<on6dp_build_date.h>)
+  #include <on6dp_build_date.h>
+#endif
+#ifndef ON6DP_BUILD_DATE
+  #define ON6DP_BUILD_DATE "27 Nov 2026"
 #endif
 
 // ---- behaviour ----
@@ -244,7 +248,7 @@ void M5CoreUITask::pageBoot() {
   _display->setColor(UIColor::primary_txt);
   _display->drawTextCentered(_display->width() / 2, 96, "< Repeater >");
   _display->drawTextCentered(_display->width() / 2, 126, "Firmware ON6DP " ON6DP_FW_VERSION);
-  _display->drawTextCentered(_display->width() / 2, 148, ON6DP_FW_DATE);
+  _display->drawTextCentered(_display->width() / 2, 148, ON6DP_BUILD_DATE);
   _display->setColor(UIColor::secondary_txt);
   char base[48];
   snprintf(base, sizeof(base), "sur MeshCore %s", _version);
