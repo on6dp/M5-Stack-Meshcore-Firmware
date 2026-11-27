@@ -4,6 +4,8 @@ Variante ON6DP pour le **M5Stack Core Basic / Gray / Fire** (ESP32, modèle à 3
 
 **Firmware ON6DP v1.0**, construit sur MeshCore 1.18.0.
 
+> 📘 **Débutant ?** Suis le [guide d'installation pas à pas, avec photos](docs/guide-debutant.md).
+
 - **Repeater MeshCore** sur le Module13.2 LoRa-1262 (SX1262).
 - **Passerelle MQTT « observer »** par le câble réseau (W5500), même format de messages que le firmware Heltec V4 (compatible CoreScope).
 - **WiFi de secours** : sans câble (ou sans module LAN dans la pile), la passerelle passe automatiquement par le WiFi.
