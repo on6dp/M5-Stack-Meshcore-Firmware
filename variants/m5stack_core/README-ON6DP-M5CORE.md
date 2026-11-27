@@ -130,7 +130,19 @@ set wifi2.pwd MotDePasseTelephone
 
 Le mode se ferme aussi par un appui sur le bouton du milieu (QUITTER), ou après 10 minutes sans activité. La passerelle par câble continue de fonctionner pendant ce temps.
 
-## 7. Dépannage (console série 115200)
+## 7. Annonce d'une nouvelle version
+
+Le Core s'abonne au topic `on6dp/firmware/m5core/version` de son broker MQTT. Quand le message qui s'y trouve diffère de sa propre version, il rallume l'écran, affiche « Mise a jour : v1.1 » et la dernière ligne de la page État devient « MAJ dispo  v1.0 > v1.1 ».
+
+Pour annoncer une version, publie un message **permanent** (retained) sur le broker :
+
+```bash
+mosquitto_pub -h mqtt.no-ip.org -t on6dp/firmware/m5core/version -r -m v1.1
+```
+
+Pour retirer l'annonce : la même commande avec la version actuelle des Core, ou `-n` à la place de `-m v1.1`. Le Core avertit seulement ; la mise à jour se fait toujours par compilation et flash.
+
+## 8. Dépannage (console série 115200)
 
 | Message | Cause probable |
 |---|---|

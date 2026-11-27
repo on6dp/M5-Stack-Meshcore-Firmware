@@ -38,6 +38,9 @@ class M5CoreUITask {
   unsigned long _reboot_at = 0;
   uint8_t _page = 0;
   uint8_t _bright_step = 0;
+  char _update_seen[24];     // last announced version already signalled on screen
+
+  bool updateAvailable(const char** version);
 
   void showToast(const char* msg);
   void handleButtons();

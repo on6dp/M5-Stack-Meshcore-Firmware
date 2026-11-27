@@ -20,6 +20,26 @@ void MqttBridge::loadSettings() {
   _store.end();
 }
 
+#ifdef MQTT_UPDATE_TOPIC
+static char announced_version[24] = "";
+
+// Incoming MQTT message: the only subscription is the firmware announcement.
+static void onMqttMessage(char* topic, uint8_t* payload, unsigned int length) {
+  if (strcmp(topic, MQTT_UPDATE_TOPIC) != 0) return;
+  unsigned int n = 0;
+  for (unsigned int i = 0; i < length && n < sizeof(announced_version) - 1; i++) {
+    char c = (char)payload[i];
+    if (c > ' ' && c < 127) announced_version[n++] = c;   // printable characters only, no spaces
+  }
+  announced_version[n] = 0;
+  Serial.printf("MqttBridge: firmware announcement '%s'\n", announced_version);
+}
+
+const char* MqttBridge::getAnnouncedVersion() const {
+  return announced_version;
+}
+#endif
+
 void MqttBridge::begin() {
   loadSettings();
   BRIDGE_DEBUG_PRINTLN("MqttBridge: init, broker=%s:%d topic=%s\n", _server.c_str(), _port, _topic.c_str());
@@ -35,6 +55,9 @@ void MqttBridge::begin() {
   _mqtt.setBufferSize(1024);  // default PubSubClient buffer (256 bytes) is too small for our
                                // base64-encoded packet payloads and can corrupt the connection
   _mqtt.setServer(_server.c_str(), _port);
+#ifdef MQTT_UPDATE_TOPIC
+  _mqtt.setCallback(onMqttMessage);
+#endif
   // Note: WiFi.begin() itself must already have been called in main.cpp's setup(),
   // this bridge only manages the MQTT connection on top of an existing WiFi link.
   _initialized = true;
@@ -120,6 +143,9 @@ bool MqttBridge::ensureConnected() {
 #endif
 #ifdef MQTT_NET_EXTERNAL
   if (ok) _last_status_publish = 0;   // announce ourselves right after every (re)connection
+#endif
+#ifdef MQTT_UPDATE_TOPIC
+  if (ok) _mqtt.subscribe(MQTT_UPDATE_TOPIC);   // the retained announcement arrives right away
 #endif
   return ok;
 }

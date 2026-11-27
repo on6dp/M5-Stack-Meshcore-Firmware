@@ -82,6 +82,7 @@ M5CoreUITask::M5CoreUITask(mesh::MainBoard& board, M5CoreDisplay& display)
   : _board(&board), _display(&display),
     _btnA(PIN_CORE_BTN_A), _btnB(PIN_CORE_BTN_B), _btnC(PIN_CORE_BTN_C) {
   _version[0] = 0;
+  _update_seen[0] = 0;
   _build_date[0] = 0;
   _toast[0] = 0;
 }
@@ -302,7 +303,25 @@ void M5CoreUITask::pageStatus() {
   drawRow(6, "MQTT", "desactive", UIColor::secondary_txt);
 #endif
 
-  drawRow(7, "Firmware", "ON6DP " ON6DP_FW_VERSION);
+  const char* newer;
+  if (updateAvailable(&newer)) {
+    snprintf(tmp, sizeof(tmp), "%s > %s", ON6DP_FW_VERSION, newer);
+    drawRow(7, "MAJ dispo", tmp, UIColor::warning_txt);
+  } else {
+    drawRow(7, "Firmware", "ON6DP " ON6DP_FW_VERSION);
+  }
+}
+
+// True when the broker announces a firmware version different from this one.
+bool M5CoreUITask::updateAvailable(const char** version) {
+#if defined(WITH_MQTT_BRIDGE) && defined(MQTT_UPDATE_TOPIC)
+  const char* v = the_mesh.getMqttBridge().getAnnouncedVersion();
+  if (v[0] && strcmp(v, ON6DP_FW_VERSION) != 0) {
+    if (version) *version = v;
+    return true;
+  }
+#endif
+  return false;
 }
 
 void M5CoreUITask::pageRadio() {
@@ -472,6 +491,19 @@ void M5CoreUITask::render() {
 // ------------------------------------------------------------------ main loop
 
 void M5CoreUITask::loop() {
+  // a newly announced firmware version: wake the screen and say so, once
+  const char* newer;
+  if (updateAvailable(&newer) && strcmp(newer, _update_seen) != 0) {
+    strncpy(_update_seen, newer, sizeof(_update_seen) - 1);
+    _update_seen[sizeof(_update_seen) - 1] = 0;
+    char msg[28];
+    snprintf(msg, sizeof(msg), "Mise a jour : %s", newer);
+    if (!_display->isOn()) _display->turnOn();
+    _last_activity = millis();
+    showToast(msg);
+    _next_refresh = 0;
+  }
+
   handleButtons();
   m5portal::loop();
   if (m5portal::active()) _last_activity = millis();   // keep the screen on while configuring

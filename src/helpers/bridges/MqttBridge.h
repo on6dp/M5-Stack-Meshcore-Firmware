@@ -110,6 +110,12 @@ public:
   uint32_t getPublishCount() const { return _n_published; }
   uint32_t getPublishFailCount() const { return _n_publish_failed; }
 
+#ifdef MQTT_UPDATE_TOPIC
+  // Firmware version announced by the broker on MQTT_UPDATE_TOPIC (a retained
+  // message such as "v1.1"). Empty until an announcement has been received.
+  const char* getAnnouncedVersion() const;
+#endif
+
 private:
 #ifndef MQTT_NET_EXTERNAL
   WiFiClient _wifiClient;
