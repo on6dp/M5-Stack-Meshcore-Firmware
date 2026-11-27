@@ -9,6 +9,11 @@
 
 extern MyMesh the_mesh;
 
+// Version of the ON6DP firmware for this board (the MeshCore version it is built on is FIRMWARE_VERSION)
+#ifndef ON6DP_FW_VERSION
+  #define ON6DP_FW_VERSION "v1.0"
+#endif
+
 // ---- behaviour ----
 #ifndef M5UI_AUTO_OFF_SECS
   #define M5UI_AUTO_OFF_SECS   300     // backlight off after 5 minutes without a key press (0 = never)
@@ -213,10 +218,13 @@ void M5CoreUITask::pageBoot() {
   _display->drawTextCentered(_display->width() / 2, 50, "MeshCore");
   _display->setTextSize(2);
   _display->setColor(UIColor::primary_txt);
-  _display->drawTextCentered(_display->width() / 2, 100, "< Repeater >");
-  _display->drawTextCentered(_display->width() / 2, 130, _version);
+  _display->drawTextCentered(_display->width() / 2, 96, "< Repeater >");
+  _display->drawTextCentered(_display->width() / 2, 126, "Firmware ON6DP " ON6DP_FW_VERSION);
   _display->setColor(UIColor::secondary_txt);
-  _display->drawTextCentered(_display->width() / 2, 156, _build_date);
+  char base[48];
+  snprintf(base, sizeof(base), "MeshCore %s", _version);
+  _display->drawTextCentered(_display->width() / 2, 152, base);
+  _display->drawTextCentered(_display->width() / 2, 174, _build_date);
   _display->drawTextCentered(_display->width() / 2, 196, "M5Stack Core + LoRa-1262");
 }
 
@@ -237,7 +245,7 @@ void M5CoreUITask::pageStatus() {
   drawRow(3, "Uptime", tmp);
 
   uint32_t now = rtc_clock.getCurrentTime();
-  if (now > 1700000000UL) {
+  if (m5lan::timeSynced() || now > 1790000000UL) {   // NTP done, or set by an admin "clock sync"
     uint32_t t = now % 86400;
     snprintf(tmp, sizeof(tmp), "%02u:%02u:%02u UTC", (unsigned)(t / 3600), (unsigned)((t % 3600) / 60), (unsigned)(t % 60));
     drawRow(4, "Heure", tmp);
@@ -266,7 +274,7 @@ void M5CoreUITask::pageStatus() {
   drawRow(6, "MQTT", "desactive", UIColor::secondary_txt);
 #endif
 
-  drawRow(7, "Version", _version);
+  drawRow(7, "Firmware", "ON6DP " ON6DP_FW_VERSION);
 }
 
 void M5CoreUITask::pageRadio() {

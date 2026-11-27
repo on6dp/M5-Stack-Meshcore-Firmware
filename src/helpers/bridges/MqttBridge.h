@@ -35,15 +35,16 @@
 #ifndef MQTT_STATUS_REGION
   #define MQTT_STATUS_REGION "BE"
 #endif
-#ifndef FIRMWARE_VERSION
-  #define FIRMWARE_VERSION "v1.17.3"
-#endif
 // Custom label sent as the "firmware" field to CoreScope - distinct from
 // FIRMWARE_VERSION (which stays the real underlying MeshCore build version,
 // used elsewhere for protocol compatibility). Override via build_flags,
 // e.g. -D MQTT_FIRMWARE_LABEL='"ON6DP-Custom Firmware 1.17.3"'
 #ifndef MQTT_FIRMWARE_LABEL
-  #define MQTT_FIRMWARE_LABEL FIRMWARE_VERSION
+  #ifdef FIRMWARE_VERSION
+    #define MQTT_FIRMWARE_LABEL FIRMWARE_VERSION
+  #else
+    #define MQTT_FIRMWARE_LABEL "MeshCore"
+  #endif
 #endif
 // Free-form label for the "client_version" field of the status message.
 #ifndef MQTT_CLIENT_VERSION
